@@ -1,0 +1,21 @@
+{% extends "dash_base.html" %}{% load fbx %}{% block title %}{{ fb.tracking_id }} - FeedBackX{% endblock %}
+{% block dash %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div><div class="tracking">{{ fb.tracking_id }}</div><h1 class="h4 mb-1">{{ fb.subject }}</h1>
+  <span class="badge bg-{{ fb.status|status_badge }}">{{ fb.get_status_display }}</span> <span class="badge bg-light text-dark border">{{ fb.get_feedback_type_display }}</span> <span class="badge bg-light text-dark border">{{ fb.category.name }}</span></div>
+  {% if can_modify %}<div class="d-flex gap-2"><a class="btn btn-outline-primary btn-sm" href="{% url 'feedback:edit' fb.tracking_id %}">Edit</a><a class="btn btn-outline-danger btn-sm" href="{% url 'feedback:delete' fb.tracking_id %}">Delete</a></div>{% endif %}
+</div>
+<div class="card mb-3"><div class="card-body">
+  <div class="stars mb-2">{{ fb.rating|stars }} <span class="text-muted small">({{ fb.rating }}/5)</span></div>
+  <p class="mb-2" style="white-space:pre-wrap">{{ fb.description }}</p>
+  {% if fb.attachment %}<a href="{% url 'feedback:attachment' fb.tracking_id %}" class="small"><i class="bi bi-paperclip"></i> Download attachment</a>{% endif %}
+  <div class="small text-muted mt-2">Submitted {{ fb.created_at|date:"d M Y, H:i" }}{% if not can_modify %} &middot; Editing is locked once the feedback is being handled.{% endif %}</div>
+</div></div>
+{% if analysis %}<div class="ai-box mb-3"><strong><i class="bi bi-stars"></i> Sentiment:</strong> <span class="badge bg-{{ analysis.sentiment|sentiment_badge }}">{{ analysis.get_sentiment_display }}</span>
+<span class="ai-note">&middot; {{ analysis.get_source_display }}. This is an automated suggestion and does not decide your complaint.</span></div>{% endif %}
+<h2 class="h5">Replies</h2>
+{% for r in replies %}<div class="card mb-2"><div class="card-body"><div class="bubble">{{ r.message }}</div>
+<div class="small text-muted mt-2">{{ r.admin.full_name|default:"Support team" }} &middot; {{ r.created_at|date:"d M Y, H:i" }}{% if r.was_edited %} &middot; edited{% endif %}</div></div></div>
+{% empty %}<div class="card"><div class="empty"><i class="bi bi-chat-dots fs-1"></i><p class="mb-0">No reply yet. You will get a notification when the team responds.</p></div></div>{% endfor %}
+<a class="btn btn-link mt-3" href="{% url 'feedback:mine' %}">&larr; Back to my feedback</a>
+{% endblock %}

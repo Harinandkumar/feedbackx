@@ -1,0 +1,15 @@
+{% extends "dash_base.html" %}{% load fbx %}{% block title %}My dashboard - FeedBackX{% endblock %}
+{% block dash %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h4 mb-0">Welcome, {{ user.get_short_name }}</h1><a class="btn btn-fx btn-sm" href="{% url 'feedback:submit' %}"><i class="bi bi-plus-lg"></i> Submit feedback</a></div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg"><div class="card"><div class="card-body"><div class="stat">{{ stats.total }}</div><div class="stat-label">Total submitted</div></div></div></div>
+  <div class="col-6 col-lg"><div class="card"><div class="card-body"><div class="stat">{{ stats.pending }}</div><div class="stat-label">Pending</div></div></div></div>
+  <div class="col-6 col-lg"><div class="card"><div class="card-body"><div class="stat">{{ stats.in_progress }}</div><div class="stat-label">In progress</div></div></div></div>
+  <div class="col-6 col-lg"><div class="card"><div class="card-body"><div class="stat">{{ stats.resolved }}</div><div class="stat-label">Resolved</div></div></div></div>
+  <div class="col-12 col-lg"><div class="card"><div class="card-body"><div class="stat">{{ stats.avg|default_if_none:"-"|floatformat:1 }}</div><div class="stat-label">Average rating given</div></div></div></div>
+</div>
+<div class="card"><div class="card-header bg-white fw-semibold">Recent feedback</div><div class="table-responsive"><table class="table align-middle mb-0">
+<thead><tr><th>ID</th><th>Subject</th><th>Rating</th><th>Status</th></tr></thead><tbody>
+{% for fb in recent %}<tr><td class="tracking"><a href="{{ fb.get_absolute_url }}">{{ fb.tracking_id }}</a></td><td>{{ fb.subject|truncatechars:50 }}</td><td class="stars">{{ fb.rating|stars }}</td><td><span class="badge bg-{{ fb.status|status_badge }}">{{ fb.get_status_display }}</span></td></tr>
+{% empty %}<tr><td colspan="4" class="empty"><i class="bi bi-inbox fs-1"></i><p class="mb-0">Nothing yet. Your first feedback will show up here.</p></td></tr>{% endfor %}
+</tbody></table></div></div>{% endblock %}

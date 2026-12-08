@@ -1,0 +1,7 @@
+{% extends "dash_base.html" %}{% block title %}Improvement suggestions - FeedBackX{% endblock %}
+{% block dash %}
+<h1 class="h4"><i class="bi bi-lightbulb text-fx"></i> Improvement suggestions</h1>
+<div class="ai-box mb-3 small">Based on <strong>{{ meta.record_count }}</strong> record{{ meta.record_count|pluralize }}{% if meta.date_from %}, {{ meta.date_from|date:"d M Y" }} to {{ meta.date_to|date:"d M Y" }}{% endif %}. Source: {% if used_ai %}Gemini{% else %}simple counts (no AI){% endif %}.{% if notice %} {{ notice }}{% endif %}</div>
+{% for i in items %}<div class="card mb-2"><div class="card-body"><strong>{{ forloop.counter }}. {{ i.title }}</strong><div class="small text-muted">Based on: {{ i.based_on }}</div></div></div>
+{% empty %}<div class="card"><div class="empty">No suggestions. There is no feedback in this range.</div></div>{% endfor %}
+<a class="btn btn-link mt-3" href="{% url 'ai:analytics' %}">&larr; Back to AI analytics</a>{% endblock %}

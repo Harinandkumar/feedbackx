@@ -1,0 +1,9 @@
+{% extends "dash_base.html" %}{% block title %}{% if editing %}Edit{% else %}Submit{% endif %} feedback - FeedBackX{% endblock %}
+{% block dash %}<div class="card" style="max-width:760px"><div class="card-body p-4">
+<h1 class="h4 mb-1">{% if editing %}Edit feedback {{ editing.tracking_id }}{% else %}Submit feedback{% endif %}</h1>
+<p class="text-muted small">Tell us what happened. Please do not include passwords or card numbers. Your text may be analysed by AI with emails and phone numbers removed.</p>
+<form method="post" enctype="multipart/form-data" data-loading>{% csrf_token %}
+{% include "includes/form_fields.html" %}
+<button class="btn btn-fx" type="submit" data-loading-text="Submitting and analysing...">{% if editing %}Save changes{% else %}Submit feedback{% endif %}</button>
+<a class="btn btn-link" href="{% url 'feedback:mine' %}">Cancel</a></form>
+</div></div>{% endblock %}

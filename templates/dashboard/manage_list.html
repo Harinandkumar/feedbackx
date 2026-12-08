@@ -1,0 +1,29 @@
+{% extends "dash_base.html" %}{% load fbx %}{% block title %}Feedback management - FeedBackX{% endblock %}
+{% block dash %}
+<h1 class="h4 mb-3">Feedback management <span class="text-muted fs-6">({{ total }} found)</span></h1>
+<form method="get" class="card card-body mb-3"><div class="row g-2">
+  <div class="col-md-4"><input class="form-control" name="q" value="{{ f.q }}" placeholder="Search subject, tracking ID or user" aria-label="Search"></div>
+  <div class="col-6 col-md-2"><select class="form-select" name="category" aria-label="Category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.pk }}" {% if f.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-2"><select class="form-select" name="rating" aria-label="Rating"><option value="">Any rating</option>{% for i in "54321" %}<option value="{{ i }}" {% if f.rating == i %}selected{% endif %}>{{ i }} star{{ i|pluralize }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-2"><select class="form-select" name="type" aria-label="Type"><option value="">Any type</option>{% for v, l in types %}<option value="{{ v }}" {% if f.type == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-2"><select class="form-select" name="status" aria-label="Status"><option value="">Any status</option>{% for v, l in statuses %}<option value="{{ v }}" {% if f.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-2"><select class="form-select" name="sentiment" aria-label="Sentiment"><option value="">Any sentiment</option><option value="positive" {% if f.sentiment == "positive" %}selected{% endif %}>Positive</option><option value="negative" {% if f.sentiment == "negative" %}selected{% endif %}>Negative</option><option value="neutral" {% if f.sentiment == "neutral" %}selected{% endif %}>Neutral</option></select></div>
+  <div class="col-6 col-md-2"><select class="form-select" name="priority" aria-label="Priority"><option value="">Any priority</option>{% for v, l in priorities %}<option value="{{ v }}" {% if f.priority == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select></div>
+  <div class="col-6 col-md-2"><input type="date" class="form-control" name="date_from" value="{{ f.date_from }}" aria-label="From date"></div>
+  <div class="col-6 col-md-2"><input type="date" class="form-control" name="date_to" value="{{ f.date_to }}" aria-label="To date"></div>
+  <div class="col-6 col-md-2"><select class="form-select" name="sort" aria-label="Sort"><option value="newest">Newest first</option><option value="oldest" {% if f.sort == "oldest" %}selected{% endif %}>Oldest first</option></select></div>
+  <div class="col-12 col-md-2 d-flex gap-2"><button class="btn btn-fx flex-grow-1">Apply</button><a class="btn btn-outline-secondary" href="{% url 'dashboard:manage_list' %}">Reset</a></div>
+</div></form>
+<form method="post" action="{% url 'ai:summarize' %}" data-loading>{% csrf_token %}
+<div class="d-flex justify-content-between align-items-center mb-2"><span class="small text-muted">Tick feedback records, then ask AI for an overall summary (max 25 records are sent).</span>
+<button class="btn btn-sm btn-outline-primary" type="submit" data-loading-text="Summarising..."><i class="bi bi-stars"></i> Summarise selected</button></div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle mb-0">
+<thead><tr><th><input type="checkbox" id="select-all" aria-label="Select all"></th><th>ID</th><th>Subject</th><th>User</th><th>Category</th><th>Rating</th><th>Sentiment</th><th>Priority</th><th>Status</th><th>Date</th></tr></thead><tbody>
+{% for fb in page %}<tr><td><input type="checkbox" class="row-check" name="ids" value="{{ fb.pk }}" aria-label="Select {{ fb.tracking_id }}"></td>
+<td class="tracking"><a href="{% url 'dashboard:manage_detail' fb.tracking_id %}">{{ fb.tracking_id }}</a></td><td>{{ fb.subject|truncatechars:38 }}</td><td class="small">{{ fb.user.full_name }}</td><td class="small">{{ fb.category.name }}</td>
+<td class="stars">{{ fb.rating|stars }}</td><td>{% if fb.analysis %}<span class="badge bg-{{ fb.analysis.sentiment|sentiment_badge }}">{{ fb.analysis.get_sentiment_display }}</span>{% else %}-{% endif %}</td>
+<td>{% if fb.suggested_priority %}<span class="badge bg-{{ fb.suggested_priority|priority_badge }}">{{ fb.get_suggested_priority_display }}</span>{% else %}-{% endif %}</td>
+<td><span class="badge bg-{{ fb.status|status_badge }}">{{ fb.get_status_display }}</span></td><td class="small text-muted">{{ fb.created_at|date:"d M Y" }}</td></tr>
+{% empty %}<tr><td colspan="10" class="empty"><i class="bi bi-search fs-1"></i><p class="mb-0">No feedback matches these filters.</p></td></tr>{% endfor %}
+</tbody></table></div></div></form>
+<div class="mt-3">{% include "includes/pagination.html" %}</div>{% endblock %}

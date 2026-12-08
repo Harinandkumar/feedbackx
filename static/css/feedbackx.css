@@ -1,0 +1,34 @@
+:root{--fx-navy:#0b1f4d;--fx-blue:#1e6bff;--fx-green:#22c55e;--fx-bg:#f4f6fa;--fx-text:#1c2433}
+body{background:var(--fx-bg);color:var(--fx-text);font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+.navbar-fx{background:var(--fx-navy)}
+.navbar-fx .nav-link,.navbar-fx .navbar-brand{color:#fff}
+.navbar-fx .nav-link:hover{color:var(--fx-green)}
+.brand-x{color:var(--fx-green)}
+.btn-fx{background:var(--fx-blue);border-color:var(--fx-blue);color:#fff}
+.btn-fx:hover{background:#1757d1;border-color:#1757d1;color:#fff}
+.btn-green{background:var(--fx-green);border-color:var(--fx-green);color:#052e16}
+.btn-green:hover{background:#16a34a;color:#fff}
+.text-fx{color:var(--fx-blue)!important}
+.card{border:0;box-shadow:0 1px 3px rgba(11,31,77,.08),0 4px 12px rgba(11,31,77,.04);border-radius:.75rem}
+.hero{background:linear-gradient(135deg,var(--fx-navy),#123a8f);color:#fff;padding:4.5rem 0}
+.hero .tag{color:var(--fx-green);font-weight:600;letter-spacing:.04em}
+.section-title{font-weight:700;color:var(--fx-navy)}
+.sidebar{background:#fff;border-radius:.75rem;padding:.75rem;box-shadow:0 1px 3px rgba(11,31,77,.08)}
+.sidebar .nav-link{color:var(--fx-text);border-radius:.5rem;padding:.55rem .75rem}
+.sidebar .nav-link.active,.sidebar .nav-link:hover{background:#eaf0ff;color:var(--fx-blue)}
+.sidebar .side-head{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:#6b7690;padding:.5rem .75rem 0}
+.stat{font-size:1.8rem;font-weight:700;color:var(--fx-navy)}
+.stat-label{font-size:.8rem;color:#6b7690}
+.footer{background:var(--fx-navy);color:#c8d2ea}
+.footer a{color:#c8d2ea;text-decoration:none}.footer a:hover{color:#fff}
+.empty{text-align:center;color:#6b7690;padding:2.5rem 1rem}
+.ai-note{font-size:.8rem;color:#6b7690}
+.stars{color:#f5a524;letter-spacing:1px;white-space:nowrap}
+.tracking{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:600;color:var(--fx-navy)}
+.chart-box{position:relative;height:260px}
+.bubble{white-space:pre-wrap;background:#eef2fa;border-radius:.75rem;padding:.75rem 1rem}
+.ai-box{border-left:4px solid var(--fx-blue);background:#f0f5ff;border-radius:.5rem;padding:.75rem 1rem}
+.rating-radio{display:flex;flex-wrap:wrap;gap:.5rem;padding:0;list-style:none}
+.rating-radio li label{border:1px solid #cfd8ea;border-radius:.5rem;padding:.35rem .7rem;cursor:pointer;background:#fff}
+.rating-radio li input{margin-right:.35rem}
+a:focus-visible,button:focus-visible{outline:3px solid #ffbf47;outline-offset:2px}

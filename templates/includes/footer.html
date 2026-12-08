@@ -1,0 +1,10 @@
+<footer class="footer mt-5 py-4">
+  <div class="container">
+    <div class="row g-3">
+      <div class="col-md-6"><strong class="text-white">FeedBack<span class="brand-x">X</span></strong><p class="small mb-0">Listen. Analyze. Improve.<br>AI-assisted feedback and complaint management, built with Django.</p></div>
+      <div class="col-6 col-md-3"><div class="text-white fw-semibold mb-1">Product</div><ul class="list-unstyled small mb-0"><li><a href="{% url 'feedback:submit' %}">Submit feedback</a></li><li><a href="{% url 'accounts:register' %}">Create account</a></li></ul></div>
+      <div class="col-6 col-md-3"><div class="text-white fw-semibold mb-1">Company</div><ul class="list-unstyled small mb-0"><li><a href="{% url 'core:about' %}">About us</a></li><li><a href="{% url 'core:contact' %}">Contact us</a></li></ul></div>
+    </div>
+    <hr class="border-secondary"><div class="small">&copy; {% now "Y" %} FeedBackX. AI output is labelled and always reviewed by a person.</div>
+  </div>
+</footer>

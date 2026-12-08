@@ -1,0 +1,12 @@
+{% extends "dash_base.html" %}{% block title %}AI assistant - FeedBackX{% endblock %}
+{% block dash %}
+<h1 class="h4"><i class="bi bi-robot text-fx"></i> Feedback assistant</h1>
+<p class="text-muted small">Answers come from real database numbers computed by fixed, safe queries. The AI only explains those numbers. It never writes SQL.</p>
+<div class="card mb-3"><div class="card-body"><form method="post" data-loading>{% csrf_token %}
+  <div class="input-group">{{ form.question }}<button class="btn btn-fx" type="submit" data-loading-text="Analysing...">Ask</button></div>
+  {% for e in form.question.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}</form>
+  <div class="small text-muted mt-2">Try: {{ examples|join:" / " }}</div></div></div>
+{% if result %}<div class="card"><div class="card-body">
+  <div class="bubble mb-3">{{ result.answer }}</div>
+  <div class="ai-note">{% if result.operation %}Analysed <strong>{{ result.record_count }}</strong> record{{ result.record_count|pluralize }}{% if result.date_from %} from {{ result.date_from|date:"d M Y" }} to {{ result.date_to|date:"d M Y" }}{% endif %} &middot; query: {{ result.label }} &middot; {% if result.used_ai %}explained by Gemini{% else %}no AI used{% endif %}.{% endif %} {{ result.notice }}</div>
+</div></div>{% endif %}{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "dash_base.html" %}{% load fbx %}{% block title %}Admin dashboard - FeedBackX{% endblock %}
+{% block dash %}
+<div class="d-flex justify-content-between align-items-center mb-3"><h1 class="h4 mb-0">Admin dashboard</h1><a class="btn btn-fx btn-sm" href="{% url 'ai:analytics' %}"><i class="bi bi-stars"></i> AI analytics</a></div>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat">{{ stats.total }}</div><div class="stat-label">Total feedback</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat">{{ stats.users }}</div><div class="stat-label">Total users</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat">{{ stats.avg|default_if_none:"-"|floatformat:1 }}</div><div class="stat-label">Average rating</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat text-success">{{ stats.positive }}</div><div class="stat-label">Positive feedback</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat text-danger">{{ stats.negative }}</div><div class="stat-label">Negative feedback</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat">{{ stats.neutral }}</div><div class="stat-label">Neutral feedback</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat text-warning">{{ stats.pending_complaints }}</div><div class="stat-label">Pending complaints</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat text-success">{{ stats.resolved_complaints }}</div><div class="stat-label">Resolved complaints</div></div></div></div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-lg-8"><div class="card"><div class="card-body"><h2 class="h6">Feedback submitted (last 30 days)</h2><div class="chart-box"><canvas id="c_time" aria-label="Feedback over time" role="img"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-body"><h2 class="h6">Sentiment</h2><div class="chart-box"><canvas id="c_sent" aria-label="Sentiment split" role="img"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-body"><h2 class="h6">By category</h2><div class="chart-box"><canvas id="c_cat" aria-label="Feedback by category" role="img"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-body"><h2 class="h6">Rating distribution</h2><div class="chart-box"><canvas id="c_rate" aria-label="Rating distribution" role="img"></canvas></div></div></div></div>
+  <div class="col-lg-4"><div class="card"><div class="card-body"><h2 class="h6">Complaint status</h2><div class="chart-box"><canvas id="c_status" aria-label="Status distribution" role="img"></canvas></div></div></div></div>
+</div>
+<div class="card"><div class="card-header bg-white fw-semibold d-flex justify-content-between">Recent feedback <a href="{% url 'dashboard:manage_list' %}" class="small">View all</a></div>
+<div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>ID</th><th>Subject</th><th>User</th><th>Category</th><th>Rating</th><th>Status</th><th>Date</th></tr></thead><tbody>
+{% for fb in recent %}<tr><td class="tracking"><a href="{% url 'dashboard:manage_detail' fb.tracking_id %}">{{ fb.tracking_id }}</a></td><td>{{ fb.subject|truncatechars:40 }}</td><td>{{ fb.user.full_name }}</td><td>{{ fb.category.name }}</td><td class="stars">{{ fb.rating|stars }}</td><td><span class="badge bg-{{ fb.status|status_badge }}">{{ fb.get_status_display }}</span></td><td class="small text-muted">{{ fb.created_at|date:"d M Y" }}</td></tr>
+{% empty %}<tr><td colspan="7" class="empty"><i class="bi bi-inbox fs-1"></i><p class="mb-0">No feedback yet.</p></td></tr>{% endfor %}
+</tbody></table></div></div>
+{{ charts|json_script:"charts-data" }}
+{% endblock %}
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+var d = JSON.parse(document.getElementById('charts-data').textContent);
+var palette = ['#1e6bff', '#22c55e', '#f5a524', '#ef4444', '#8b5cf6', '#06b6d4', '#64748b', '#0b1f4d'];
+function mk(id, type, c, colors, opts) {
+  new Chart(document.getElementById(id), {type: type, data: {labels: c.labels, datasets: [{data: c.data, backgroundColor: colors, borderColor: colors, borderWidth: type === 'line' ? 2 : 0, tension: .3}]},
+    options: Object.assign({responsive: true, maintainAspectRatio: false, plugins: {legend: {display: type === 'doughnut', position: 'bottom'}}}, opts || {})});
+}
+var yInt = {scales: {y: {beginAtZero: true, ticks: {precision: 0}}}};
+mk('c_time', 'line', d.over_time, '#1e6bff', yInt);
+mk('c_sent', 'doughnut', d.sentiment, ['#22c55e', '#ef4444', '#94a3b8']);
+mk('c_cat', 'bar', d.category, palette, yInt);
+mk('c_rate', 'bar', d.rating, ['#ef4444', '#f97316', '#f5a524', '#84cc16', '#22c55e'], yInt);
+mk('c_status', 'doughnut', d.status, ['#94a3b8', '#1e6bff', '#22c55e', '#ef4444']);
+</script>{% endblock %}

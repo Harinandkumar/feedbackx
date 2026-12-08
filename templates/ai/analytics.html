@@ -1,0 +1,28 @@
+{% extends "dash_base.html" %}{% load fbx %}{% block title %}AI analytics - FeedBackX{% endblock %}
+{% block dash %}
+<h1 class="h4 mb-1"><i class="bi bi-stars text-fx"></i> AI analytics</h1>
+<p class="text-muted small">{% if AI_ENABLED %}Gemini is configured.{% else %}Gemini is not configured on this server. Tools below use clearly labelled statistics-only fallbacks.{% endif %} AI output is advice for administrators, never an automatic decision.</p>
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat">{{ total }}</div><div class="stat-label">Feedback records</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat text-success">{{ sentiment.positive|default:0 }}</div><div class="stat-label">Positive</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat text-danger">{{ sentiment.negative|default:0 }}</div><div class="stat-label">Negative</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat">{{ ai_count }}</div><div class="stat-label">Analysed by Gemini</div></div></div></div>
+</div>
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h6">Summarise feedback</h2>
+    <p class="small text-muted">Common complaints, praise, suggestions and recurring problems for a date range. At most 25 records are analysed.</p>
+    <form method="post" action="{% url 'ai:summarize' %}" class="row g-2" data-loading>{% csrf_token %}
+      <div class="col-6">{{ range_form.days|bs }}</div><div class="col-6">{{ range_form.category|bs }}</div>
+      <div class="col-12"><button class="btn btn-fx" type="submit" data-loading-text="Summarising...">Summarise</button></div></form></div></div></div>
+  <div class="col-lg-6"><div class="card h-100"><div class="card-body"><h2 class="h6">Improvement suggestions</h2>
+    <p class="small text-muted">Concrete actions grounded in the selected feedback.</p>
+    <form method="post" action="{% url 'ai:improvements' %}" class="row g-2" data-loading>{% csrf_token %}
+      <div class="col-6">{{ range_form.days|bs }}</div><div class="col-6">{{ range_form.category|bs }}</div>
+      <div class="col-12"><button class="btn btn-fx" type="submit" data-loading-text="Thinking...">Suggest improvements</button></div></form></div></div></div>
+  <div class="col-12"><div class="card"><div class="card-body"><h2 class="h6">Feedback assistant</h2>
+    <p class="small text-muted mb-2">Ask about your real data. Supported topics: {{ examples|join:"; " }}.</p>
+    <a class="btn btn-outline-primary btn-sm" href="{% url 'ai:assistant' %}"><i class="bi bi-robot"></i> Open assistant</a></div></div></div>
+  <div class="col-12"><div class="card"><div class="card-header bg-white fw-semibold">Recent AI reports</div><ul class="list-group list-group-flush">
+    {% for r in reports %}<li class="list-group-item small">{{ r.get_kind_display }}{% if r.question %}: {{ r.question }}{% endif %} &middot; {{ r.record_count }} records &middot; {% if r.used_ai %}AI{% else %}no AI{% endif %} &middot; {{ r.created_at|date:"d M H:i" }} &middot; {{ r.created_by.full_name }}</li>
+    {% empty %}<li class="list-group-item empty">No AI reports yet.</li>{% endfor %}</ul></div></div>
+</div>{% endblock %}

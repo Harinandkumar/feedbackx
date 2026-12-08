@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container py-3"><div class="row g-3">
+  <aside class="col-lg-3 col-xl-2">{% include "includes/sidebar.html" %}</aside>
+  <section class="col-lg-9 col-xl-10">{% block dash %}{% endblock %}</section>
+</div></div>
+{% endblock %}

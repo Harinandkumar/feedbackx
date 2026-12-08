@@ -1,0 +1,13 @@
+{% extends "dash_base.html" %}{% block title %}Feedback summary - FeedBackX{% endblock %}
+{% block dash %}
+<h1 class="h4"><i class="bi bi-stars text-fx"></i> Feedback summary</h1>
+<div class="ai-box mb-3 small">Analysed <strong>{{ meta.record_count }}</strong> record{{ meta.record_count|pluralize }}{% if meta.truncated %} (the newest {{ meta.record_count }} of {{ meta.total_selected }} selected; the limit is 25){% endif %}, from <strong>{{ meta.date_from|date:"d M Y" }}</strong> to <strong>{{ meta.date_to|date:"d M Y" }}</strong>. Source: {% if used_ai %}Gemini{% else %}statistics only (no AI){% endif %}.{% if notice %} {{ notice }}{% endif %}</div>
+<div class="card mb-3"><div class="card-body"><p class="mb-2">{{ result.summary }}</p><span class="badge bg-secondary">Overall sentiment: {{ result.overall_sentiment }}</span></div></div>
+<div class="row g-3">
+{% if result.common_complaints %}<div class="col-md-6"><div class="card h-100"><div class="card-body"><h2 class="h6">Common complaints</h2><ul class="mb-0">{% for i in result.common_complaints %}<li>{{ i }}</li>{% endfor %}</ul></div></div></div>{% endif %}
+{% if result.appreciated %}<div class="col-md-6"><div class="card h-100"><div class="card-body"><h2 class="h6">Appreciated</h2><ul class="mb-0">{% for i in result.appreciated %}<li>{{ i }}</li>{% endfor %}</ul></div></div></div>{% endif %}
+{% if result.suggestions %}<div class="col-md-6"><div class="card h-100"><div class="card-body"><h2 class="h6">Suggestions from users</h2><ul class="mb-0">{% for i in result.suggestions %}<li>{{ i }}</li>{% endfor %}</ul></div></div></div>{% endif %}
+{% if result.recurring_problems %}<div class="col-md-6"><div class="card h-100"><div class="card-body"><h2 class="h6">Recurring problems</h2><ul class="mb-0">{% for i in result.recurring_problems %}<li>{{ i }}</li>{% endfor %}</ul></div></div></div>{% endif %}
+{% if result.improvement_areas %}<div class="col-md-6"><div class="card h-100"><div class="card-body"><h2 class="h6">Areas needing improvement</h2><ul class="mb-0">{% for i in result.improvement_areas %}<li>{{ i }}</li>{% endfor %}</ul></div></div></div>{% endif %}
+</div>
+<a class="btn btn-link mt-3" href="{% url 'ai:analytics' %}">&larr; Back to AI analytics</a>{% endblock %}

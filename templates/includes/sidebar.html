@@ -1,0 +1,25 @@
+{% load fbx %}
+<div class="sidebar">
+  {% if user.is_platform_admin %}
+  <div class="side-head">Admin</div>
+  <nav class="nav flex-column">
+    <a class="nav-link {% active '/dashboard/admin' %}" href="{% url 'dashboard:admin' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a class="nav-link {% active '/dashboard/manage' %}" href="{% url 'dashboard:manage_list' %}"><i class="bi bi-inbox"></i> Feedback management</a>
+    <a class="nav-link {% active '/ai/' %}" href="{% url 'ai:analytics' %}"><i class="bi bi-stars"></i> AI analytics</a>
+    <a class="nav-link" href="{% url 'ai:assistant' %}"><i class="bi bi-robot"></i> AI assistant</a>
+    <a class="nav-link" href="/django-admin/"><i class="bi bi-gear"></i> Django admin</a>
+  </nav>
+  {% else %}
+  <div class="side-head">My space</div>
+  <nav class="nav flex-column">
+    <a class="nav-link {% active '/dashboard/user' %}" href="{% url 'dashboard:user' %}"><i class="bi bi-speedometer2"></i> Dashboard</a>
+    <a class="nav-link {% active '/feedback/submit' %}" href="{% url 'feedback:submit' %}"><i class="bi bi-plus-circle"></i> Submit feedback</a>
+    <a class="nav-link {% active '/feedback/mine' %}" href="{% url 'feedback:mine' %}"><i class="bi bi-list-check"></i> My feedback</a>
+  </nav>
+  {% endif %}
+  <div class="side-head">Account</div>
+  <nav class="nav flex-column">
+    <a class="nav-link {% active '/notifications' %}" href="{% url 'notifications:list' %}"><i class="bi bi-bell"></i> Notifications{% if unread_notifications %} <span class="badge bg-danger">{{ unread_notifications }}</span>{% endif %}</a>
+    <a class="nav-link {% active '/accounts/profile' %}" href="{% url 'accounts:profile' %}"><i class="bi bi-person"></i> Profile settings</a>
+  </nav>
+</div>
