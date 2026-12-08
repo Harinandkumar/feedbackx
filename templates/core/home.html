@@ -4,11 +4,12 @@
   <div class="col-lg-7">
     <div class="tag text-uppercase mb-2">Listen. Analyze. Improve.</div>
     <h1 class="display-5 fw-bold">Turn customer feedback into clear decisions.</h1>
-    <p class="lead mb-4">Submit feedback and complaints, track every reply with a tracking ID, and let administrators understand patterns with AI-assisted analysis.</p>
-    <div class="d-flex flex-wrap gap-2">
-      {% if user.is_authenticated %}<a class="btn btn-green btn-lg" href="{% url 'feedback:submit' %}">Submit feedback</a><a class="btn btn-outline-light btn-lg" href="{% url 'dashboard:home' %}">Open dashboard</a>
-      {% else %}<a class="btn btn-green btn-lg" href="{% url 'accounts:register' %}">Get started free</a><a class="btn btn-outline-light btn-lg" href="{% url 'accounts:login' %}">Login</a>{% endif %}
+    <p class="lead mb-4">Submit feedback, track complaints with a unique tracking ID, and use AI-assisted insights to help organizations understand customer concerns and improve service quality.</p>
+    <div class="d-flex flex-wrap gap-2 mb-3">
+      <a class="btn btn-green btn-lg" href="{% url 'feedback:submit' %}">Submit Feedback</a>
+      <a class="btn btn-outline-light btn-lg" href="{% url 'feedback:mine' %}">Track a Complaint</a>
     </div>
+    <p class="small mb-0 opacity-75"><i class="bi bi-shield-check"></i> AI gives suggestions. People make the final decisions.</p>
   </div>
   <div class="col-lg-5"><div class="card text-dark"><div class="card-body p-4">
     <div class="row text-center g-3">
@@ -18,12 +19,74 @@
     <hr><p class="small text-muted mb-0">Live numbers from the database. Every AI result is labelled and an administrator reviews it before anything is sent.</p>
   </div></div></div>
 </div></div></section>
+
 <section class="container py-5">
+  <div class="row justify-content-center"><div class="col-lg-8 text-center">
+    <h2 class="section-title">One place to hear your customers and act on what they say</h2>
+    <p class="text-muted">FeedBackX is a feedback and complaint management system. People send feedback or a complaint and get a tracking ID like FBX-AB12CD34. Your team reviews each item, replies, and updates its status. Built-in analytics and AI suggestions show what customers are happy or unhappy about, so you can decide what to improve first.</p>
+  </div></div>
+</section>
+
+<section class="container pb-5" id="features">
   <h2 class="section-title text-center mb-4">Everything in one place</h2>
   <div class="row g-4">
-    <div class="col-md-4"><div class="card h-100"><div class="card-body"><i class="bi bi-pencil-square fs-2 text-fx"></i><h3 class="h5 mt-2">Easy submission</h3><p class="text-muted mb-0">Rate, categorise and attach a file. You get a unique tracking ID instantly.</p></div></div></div>
-    <div class="col-md-4"><div class="card h-100"><div class="card-body"><i class="bi bi-reply-all fs-2 text-fx"></i><h3 class="h5 mt-2">Transparent replies</h3><p class="text-muted mb-0">Follow status from Pending to Resolved and read admin replies with notifications.</p></div></div></div>
-    <div class="col-md-4"><div class="card h-100"><div class="card-body"><i class="bi bi-stars fs-2 text-fx"></i><h3 class="h5 mt-2">AI-assisted insight</h3><p class="text-muted mb-0">Sentiment, priority hints, summaries and reply drafts powered by Google Gemini, always reviewed by a person.</p></div></div></div>
+    {% for icon, title, text in features %}
+    <div class="col-md-6 col-lg-3"><div class="card h-100"><div class="card-body"><i class="bi bi-{{ icon }} fs-2 text-fx"></i><h3 class="h6 mt-2">{{ title }}</h3><p class="text-muted small mb-0">{{ text }}</p></div></div></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="py-5" style="background:#f4f7fc" id="ai">
+  <div class="container">
+    <h2 class="section-title text-center mb-2">AI-powered insights</h2>
+    <p class="text-center text-muted mb-4">AI helps your team read more feedback in less time. It never decides for you.</p>
+    <div class="row g-4">
+      {% for title, text in ai_items %}
+      <div class="col-md-6 col-lg-4"><div class="card h-100"><div class="card-body"><h3 class="h6">{{ title }}</h3><p class="text-muted small mb-0">{{ text }}</p></div></div></div>
+      {% endfor %}
+    </div>
+    <div class="alert alert-success mt-4 mb-2"><strong>Safety promise.</strong> AI suggestions are advice only. FeedBackX never resolves, rejects or deletes feedback automatically, and never sends an AI reply without an administrator approving it. Customer text is treated as untrusted input.</div>
+    <p class="small text-muted text-center mb-0">The analysis source is shown on each result (AI or rule-based).</p>
+  </div>
+</section>
+
+<section class="container py-5" id="how">
+  <h2 class="section-title text-center mb-4">How FeedBackX works</h2>
+  <div class="row g-3">
+    {% for title, text in steps %}
+    <div class="col-md"><div class="card h-100"><div class="card-body"><div class="stat" style="font-size:1.6rem">{{ forloop.counter }}</div><h3 class="h6">{{ title }}</h3><p class="text-muted small mb-0">{{ text }}</p></div></div></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="container pb-5" id="analytics">
+  <h2 class="section-title text-center mb-1">Live numbers from this system</h2>
+  <p class="text-center text-muted small mb-4">Counted from the database on every visit.</p>
+  <div class="row g-3 text-center">
+    <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat">{{ stats.total }}</div><div class="stat-label">Feedback received</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat text-success">{{ stats.resolved }}</div><div class="stat-label">Resolved</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat">{{ stats.avg_rating }}</div><div class="stat-label">Average rating</div></div></div></div>
+    <div class="col-6 col-lg-3"><div class="card"><div class="card-body"><div class="stat">{{ stats.positive_pct }}</div><div class="stat-label">Positive share</div></div></div></div>
+  </div>
+  {% if not stats.total %}<p class="text-center text-muted mt-3 mb-0">No feedback yet. Be the first to submit.</p>{% endif %}
+</section>
+
+<section class="container pb-5">
+  <div class="row g-4">
+    <div class="col-md-6"><div class="card h-100"><div class="card-body"><h2 class="h5 section-title">Benefits for users</h2><ul class="mb-0 text-muted">
+      <li>Your feedback gets an ID, so it never disappears.</li><li>See the status at any time: pending, in progress, resolved or rejected.</li><li>Read replies from the team and get notified.</li><li>Edit or delete your feedback while it is still pending.</li><li>Your attachments are private to you and the administrators.</li></ul></div></div></div>
+    <div class="col-md-6"><div class="card h-100"><div class="card-body"><h2 class="h5 section-title">Benefits for administrators</h2><ul class="mb-0 text-muted">
+      <li>One dashboard for all feedback, with charts for sentiment, categories, ratings and trends.</li><li>Filter and search quickly, then reply and change status in a few clicks.</li><li>AI priority hints and summaries save reading time. You can override any suggestion.</li><li>Reply drafts speed up responses and you always approve them.</li><li>An activity log keeps a record of important actions.</li></ul></div></div></div>
+  </div>
+</section>
+
+<section class="container pb-5" id="faq">
+  <h2 class="section-title text-center mb-4">Frequently asked questions</h2>
+  <div class="accordion" id="faqList">
+    {% for q, a in faqs %}
+    <div class="accordion-item"><h3 class="accordion-header"><button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#faq{{ forloop.counter }}" aria-expanded="false" aria-controls="faq{{ forloop.counter }}">{{ q }}</button></h3>
+      <div id="faq{{ forloop.counter }}" class="accordion-collapse collapse" data-bs-parent="#faqList"><div class="accordion-body text-muted">{{ a }}</div></div></div>
+    {% endfor %}
   </div>
 </section>
 {% endblock %}
